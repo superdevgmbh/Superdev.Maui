@@ -3,8 +3,18 @@ using Superdev.Maui.Extensions;
 
 namespace Superdev.Maui.Effects
 {
+#if NET10_0_OR_GREATER
+    [Obsolete(Superdev.Maui.Effects.SafeAreaPaddingObsolete.Message, error: false)]
+#endif
     public static class SafeAreaPadding
     {
+        /// <summary>
+        /// Logs, at debug level, what the iOS safe-area padding effects do: attaching, detaching, rotations and every
+        /// padding they set. Off by default, because the effects log on every rotation and property change; switch it
+        /// on while developing.
+        /// </summary>
+        public static bool LoggingEnabled;
+
         public static readonly BindableProperty EnableSafeAreaPaddingProperty =
             BindableProperty.CreateAttached(
                 "EnableSafeAreaPadding",

@@ -17,7 +17,10 @@ namespace Superdev.Maui.Controls
 
         /// <summary>
         /// Configures the page to reserve space at the bottom for the on-screen keyboard.
-        /// On iOS, this adds a bottom margin to ensure page content remains visible when the keyboard appears.
+        /// On .NET 10 (iOS and Android), <c>true</c> adds <c>SafeAreaRegions.SoftInput</c> to the page's bottom
+        /// <c>SafeAreaEdges</c>, so MAUI pads the page by the keyboard height. This also covers Android 15+, where
+        /// edge-to-edge windows are no longer resized for the keyboard.
+        /// Up to .NET 9 on iOS, this adds a bottom margin to ensure page content remains visible when the keyboard appears.
         /// On Android, this sets WindowSoftInputModeAdjust to <c>Resize</c> when set to <c>true</c>,
         /// so the layout adjusts and content is not obscured by the keyboard.
         /// When set to <c>false</c>, the WindowSoftInputModeAdjust is set to <c>Pan</c>,

@@ -6,6 +6,9 @@ namespace Superdev.Maui.Platforms.Effects
     /// <summary>
     ///     Adds safe-area padding to the bottom of the UI element.
     /// </summary>
+#if NET10_0_OR_GREATER
+    [Obsolete(Superdev.Maui.Effects.SafeAreaPaddingObsolete.Message, error: false)]
+#endif
     public class SafeAreaBottomPaddingPlatformEffect : SafeAreaPaddingPlatformEffect
     {
         private readonly SafeAreaPaddingLayout safeAreaPaddingLayout;
@@ -19,7 +22,12 @@ namespace Superdev.Maui.Platforms.Effects
         {
             var safeAreaPadding = base.GetSafeAreaPadding(originalPadding, this.safeAreaPaddingLayout, safeAreaInsets, includeStatusBar: false);
 
-            Logger.LogDebug($"SafeAreaBottomPaddingEffect.GetSafeAreaPadding returns safeAreaPadding={{{safeAreaPadding.Left}, {safeAreaPadding.Top}, {safeAreaPadding.Right}, {safeAreaPadding.Bottom}}}");
+            if (IsDebugLogging)
+            {
+                Logger.LogDebug("SafeAreaBottomPaddingEffect computed the padding {Left}, {Top}, {Right}, {Bottom}",
+                    safeAreaPadding.Left, safeAreaPadding.Top, safeAreaPadding.Right, safeAreaPadding.Bottom);
+            }
+
             return safeAreaPadding;
         }
     }
