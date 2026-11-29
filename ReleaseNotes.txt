@@ -3,6 +3,8 @@
 - New validation API for view models, with sync and async rules, server-side errors and localizable messages.
 - New XAML validation support for input controls.
 - Fixes for several input controls.
+- TextContentType keeps an explicit Keyboard on iOS, e.g. for one-time codes with letters.
+- Android autofill hints for TextContentType follow the androidx HintConstants.
 
 1.2
 - Support for .NET 10 and nullable reference types.

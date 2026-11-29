@@ -401,14 +401,10 @@
         BasedOn="{StaticResource SpanStyle}"
         TargetType="Span" />
 
-    <!-- Keyboard -->
-    <Keyboard
-        x:FactoryMethod="Create"
-        x:Key="DefaultTextKeyboard">
-        <x:Arguments>
-            <KeyboardFlags>CapitalizeSentence</KeyboardFlags>
-        </x:Arguments>
-    </Keyboard>
+    <!-- Keyboard: CapitalizeSentence. CustomEntry recognizes this instance as the default keyboard. -->
+    <x:Static
+        x:Key="DefaultTextKeyboard"
+        Member="controls:Keyboards.DefaultText" />
 
     <!-- Entry -->
     <Style
