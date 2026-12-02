@@ -1,7 +1,8 @@
 1.3
-- .NET 10: safe areas via MAUI's SafeAreaEdges; IgnoreSafeArea and SafeAreaPadding are obsolete (iOS only).
-- .NET 10: HasKeyboardOffset keeps content above the keyboard, also on Android 15+.
-- StatusBarBehavior applies when the page is shown, incl. Android modal pages; iOS style no longer inverted (breaking).
+- Safe areas via MAUI's SafeAreaEdges; IgnoreSafeArea and SafeAreaPadding are obsolete (iOS only).
+- HasKeyboardOffset keeps content above the keyboard, also on Android 15+.
+- Bug fixes for StatusBarBehavior.
+- CollectionViewExtensions.HasSystemBarInset for edge-to-edge pages with CollectionViews.
 
 1.2
 - Support for .NET 10 and nullable reference types.

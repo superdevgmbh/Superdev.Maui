@@ -65,6 +65,12 @@ namespace Superdev.Maui
                 handlers.AddHandler(typeof(NullableTimePicker), typeof(NullableTimePickerHandler));
 
                 handlers.AddHandler(typeof(CustomWebView), typeof(CustomWebViewHandler));
+
+#if NET10_0_OR_GREATER
+                // Replaces MAUI's handler for every CollectionView (on iOS a subclass of MAUI 10's default handler,
+                // CollectionViewHandler2), but only lists with CollectionViewExtensions.HasSystemBarInset change.
+                handlers.AddHandler(typeof(CollectionView), typeof(CollectionViewHandler));
+#endif
 #if ANDROID
                 // Handlers for Android only
                 handlers.AddHandler(typeof(CustomSlider), typeof(CustomSliderHandler));
