@@ -16,17 +16,23 @@
         </DataTemplate>
     </ContentPage.Resources>
 
-    <Grid>
+    <!-- Edge-to-edge: the list runs under the bottom system bar, HasSystemBarInset keeps its last item clear of the bar -->
+    <Grid SafeAreaEdges="Container, Container, Container, None">
         <Grid
             Grid.Row="0"
-            RowDefinitions="*,Auto">
-            <RefreshView
+            RowDefinitions="Auto,*"
+            SafeAreaEdges="Container, Container, Container, None">
+            <Button
                 Grid.Row="0"
+                Command="{Binding ScrollToPositionCommand}"
+                Text="Scroll to position" />
+            <RefreshView
+                Grid.Row="1"
                 Command="{Binding RefreshCommand}"
                 IsRefreshing="{Binding IsRefreshing}">
                 <CollectionView
+                    s:CollectionViewExtensions.HasSystemBarInset="True"
                     s:CollectionViewExtensions.ScrollTo="{Binding ScrollToCountry}"
-                    ItemSizingStrategy="MeasureFirstItem"
                     ItemTemplate="{StaticResource CountryItemTemplate}"
                     ItemsSource="{Binding Countries}">
                     <CollectionView.Behaviors>
@@ -34,10 +40,6 @@
                     </CollectionView.Behaviors>
                 </CollectionView>
             </RefreshView>
-            <Button
-                Grid.Row="1"
-                Command="{Binding ScrollToPositionCommand}"
-                Text="Scroll to position" />
         </Grid>
 
         <s:ViewModelErrorControl

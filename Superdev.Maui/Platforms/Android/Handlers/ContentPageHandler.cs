@@ -12,6 +12,9 @@ namespace Superdev.Maui.Platforms.Handlers
     public class ContentPageHandler : Superdev.Maui.Handlers.PageHandler
     {
         private readonly IKeyboardService keyboardService;
+#if NET10_0_OR_GREATER
+        private readonly Superdev.Maui.Handlers.KeyboardOffsetSafeArea keyboardOffsetSafeArea = new();
+#endif
 
         public new static readonly PM Mapper = new PM(Microsoft.Maui.Handlers.PageHandler.Mapper)
         {
@@ -32,6 +35,9 @@ namespace Superdev.Maui.Platforms.Handlers
 
         private static void UpdateHasKeyboardOffset(ContentPageHandler contentPageHandler, ContentPage contentPage)
         {
+#if NET10_0_OR_GREATER
+            contentPageHandler.keyboardOffsetSafeArea.Update(contentPage);
+#endif
             var hasKeyboardOffset = PageExtensions.GetHasKeyboardOffset(contentPage);
             var keyboardService = contentPageHandler.keyboardService;
 
@@ -44,16 +50,6 @@ namespace Superdev.Maui.Platforms.Handlers
                 keyboardService.UseWindowSoftInputModeAdjust(contentPage, windowSoftInputModeAdjust);
             }
         }
-
-        // protected override void ConnectHandler(ContentViewGroup platformView)
-        // {
-        //     base.ConnectHandler(platformView);
-        //
-        //     if (this.VirtualView is ContentPage contentPage)
-        //     {
-        //         UpdateHasKeyboardOffset(this, contentPage);
-        //     }
-        // }
 
         protected override void DisconnectHandler(ContentViewGroup platformView)
         {

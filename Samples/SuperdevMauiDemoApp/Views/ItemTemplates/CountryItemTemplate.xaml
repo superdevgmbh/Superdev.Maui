@@ -34,8 +34,7 @@
 
             <Grid
                 Padding="{DynamicResource Theme.Padding.Medium}"
-                BackgroundColor="{DynamicResource Theme.ViewCell.BackgroundColor}"
-                HeightRequest="66">
+                BackgroundColor="{DynamicResource Theme.ViewCell.BackgroundColor}">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer
                         Command="{Binding ItemSelectedCommand}"

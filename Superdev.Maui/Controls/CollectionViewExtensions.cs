@@ -5,6 +5,30 @@ namespace Superdev.Maui.Controls
 {
     public static class CollectionViewExtensions
     {
+        public const string HasSystemBarInset = "HasSystemBarInset";
+
+        /// <summary>
+        /// For edge-to-edge pages (.NET 10, iOS and Android): <c>true</c> lets a list which extends under the bottom
+        /// system bar (Android navigation bar, iOS home indicator) keep drawing there, while its content ends above
+        /// the bar, so the last item can scroll clear of it. A list which does not reach the bar is not affected.
+        /// </summary>
+        public static readonly BindableProperty HasSystemBarInsetProperty =
+            BindableProperty.CreateAttached(
+                HasSystemBarInset,
+                typeof(bool),
+                typeof(CollectionViewExtensions),
+                false);
+
+        public static bool GetHasSystemBarInset(BindableObject bindable)
+        {
+            return (bool)bindable.GetValue(HasSystemBarInsetProperty);
+        }
+
+        public static void SetHasSystemBarInset(BindableObject view, bool value)
+        {
+            view.SetValue(HasSystemBarInsetProperty, value);
+        }
+
         private static readonly AsyncLock ScrollToLock = new AsyncLock();
 
         /// <summary>

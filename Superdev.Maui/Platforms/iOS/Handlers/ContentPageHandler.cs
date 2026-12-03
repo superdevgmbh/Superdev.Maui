@@ -22,6 +22,9 @@ namespace Superdev.Maui.Platforms.Handlers
         };
 
         private Thickness? contentOriginalMargin;
+#if NET10_0_OR_GREATER
+        private readonly Superdev.Maui.Handlers.KeyboardOffsetSafeArea keyboardOffsetSafeArea = new();
+#endif
 
         private NSObject? onKeyboardShowObserver;
         private NSObject? onKeyboardHideObserver;
@@ -39,6 +42,11 @@ namespace Superdev.Maui.Platforms.Handlers
 
         private static void UpdateHasKeyboardOffset(ContentPageHandler contentPageHandler, ContentPage contentPage)
         {
+#if NET10_0_OR_GREATER
+            // MAUI 10 pads the page by the keyboard height itself (SafeAreaRegions.SoftInput),
+            // so the keyboard observers and the content margin below are only used up to .NET 9.
+            contentPageHandler.keyboardOffsetSafeArea.Update(contentPage);
+#else
             var hasKeyboardOffset = PageExtensions.GetHasKeyboardOffset(contentPage);
             if (hasKeyboardOffset != null)
             {
@@ -61,6 +69,7 @@ namespace Superdev.Maui.Platforms.Handlers
                     });
                 }
             }
+#endif
         }
 
         private void OnHideKeyboard()

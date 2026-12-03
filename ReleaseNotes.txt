@@ -1,0 +1,22 @@
+1.3
+- Safe areas via MAUI's SafeAreaEdges; IgnoreSafeArea and SafeAreaPadding are obsolete (iOS only).
+- HasKeyboardOffset keeps content above the keyboard, also on Android 15+.
+- Bug fixes for StatusBarBehavior.
+- CollectionViewExtensions.HasSystemBarInset for edge-to-edge pages with CollectionViews.
+
+1.2
+- Support for .NET 10 and nullable reference types.
+- New UrlBuilder and QueryBuilder helpers.
+- New ItemTappedBehavior for CollectionView.
+- New CompositeResxTranslationProvider, configurable through SuperdevMauiOptions.
+- Configurable LoggingHandler (media types, filtered and suppressed headers).
+
+1.1
+- Migration to .NET MAUI 9.
+- New HyperlinkButton control and IBrowser service.
+- Style overrides through "_Override" style keys.
+- Done button for Entry and Editor on iOS.
+- Fixes for NullableDatePicker, NullableTimePicker and CustomPicker on iOS.
+
+1.0
+- Initial release.
