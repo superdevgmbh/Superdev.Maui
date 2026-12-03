@@ -11,6 +11,7 @@
 - HasKeyboardOffset keeps content above the keyboard, also on Android 15+.
 - Bug fixes for StatusBarBehavior.
 - CollectionViewExtensions.HasSystemBarInset for edge-to-edge pages with CollectionViews.
+- Fix for a crash on iOS when a grouped CollectionView is scrolled or refreshed right after its groups changed.
 
 1.2
 - Support for .NET 10 and nullable reference types.
