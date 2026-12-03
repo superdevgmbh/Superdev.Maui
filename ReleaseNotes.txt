@@ -1,3 +1,11 @@
+2.0
+- Reworked navigation service with parameter passing, navigation guards, lifecycle callbacks and popups.
+- New validation API for view models, with sync and async rules, server-side errors and localizable messages.
+- New XAML validation support for input controls.
+- Fixes for several input controls.
+- TextContentType keeps an explicit Keyboard on iOS, e.g. for one-time codes with letters.
+- Android autofill hints for TextContentType follow the androidx HintConstants.
+
 1.3
 - Safe areas via MAUI's SafeAreaEdges; IgnoreSafeArea and SafeAreaPadding are obsolete (iOS only).
 - HasKeyboardOffset keeps content above the keyboard, also on Android 15+.

@@ -40,7 +40,7 @@
         ApplyToDerivedTypes="True"
         BasedOn="{StaticResource PageStyle}"
         TargetType="ContentPage">
-        <Setter Property="BackgroundColor" Value="{DynamicResource Theme.ContentPage.BackgroundColor}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Theme.Page.BackgroundColor}" />
     </Style>
     <Style
         ApplyToDerivedTypes="True"
@@ -401,14 +401,10 @@
         BasedOn="{StaticResource SpanStyle}"
         TargetType="Span" />
 
-    <!-- Keyboard -->
-    <Keyboard
-        x:FactoryMethod="Create"
-        x:Key="DefaultTextKeyboard">
-        <x:Arguments>
-            <KeyboardFlags>CapitalizeSentence</KeyboardFlags>
-        </x:Arguments>
-    </Keyboard>
+    <!-- Keyboard: CapitalizeSentence. CustomEntry recognizes this instance as the default keyboard. -->
+    <x:Static
+        x:Key="DefaultTextKeyboard"
+        Member="controls:Keyboards.DefaultText" />
 
     <!-- Entry -->
     <Style
@@ -699,7 +695,7 @@
         x:Key="CustomListItemDetailTextStyle"
         BaseResourceKey="ListItemDetailTextStyle"
         TargetType="Label">
-        <Setter Property="FontSize" Value="{DynamicResource ListItemDetailTextStyleSize}" />
+        <Setter Property="FontSize" Value="{DynamicResource CustomListItemDetailTextStyleSize}" />
         <Setter Property="TextColor" Value="{DynamicResource Theme.Color.TextColorBright}" />
     </Style>
 

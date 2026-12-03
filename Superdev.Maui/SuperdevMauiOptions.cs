@@ -1,9 +1,15 @@
 using Superdev.Maui.Localization;
+using Superdev.Maui.Navigation;
 
 namespace Superdev.Maui
 {
     public class SuperdevMauiOptions
     {
+        /// <summary>
+        /// Configures the navigation behavior.
+        /// </summary>
+        public NavigationOptions Navigation { get; } = new NavigationOptions();
+
         /// <summary>
         /// Stops all layouts from padding themselves away from the safe area.
         /// If you ignore safe area for all layouts, it's your responsibility to add safe area padding if necessary.
