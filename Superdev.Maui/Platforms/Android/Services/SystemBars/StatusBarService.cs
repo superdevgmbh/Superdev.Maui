@@ -73,7 +73,10 @@ namespace Superdev.Maui.Platforms.Services
                     this.CreateInsetsListenerIfNotExists(rootView);
                     this.insetsListener.Update(color, this.navigationBarColor);
 
+#if !NET10_0_OR_GREATER
+                    // MAUI 10 sets DecorFitsSystemWindows(false) on the activity itself and relies on it for SafeAreaEdges.
                     WindowCompat.SetDecorFitsSystemWindows(activity.Window, false);
+#endif
 
                     var insetsController = WindowCompat.GetInsetsController(activity.Window, rootView);
                     insetsController.Show(WindowInsetsCompat.Type.StatusBars());
@@ -115,7 +118,10 @@ namespace Superdev.Maui.Platforms.Services
                     this.CreateInsetsListenerIfNotExists(rootView);
                     this.insetsListener.Update(this.statusBarColor, color);
 
+#if !NET10_0_OR_GREATER
+                    // MAUI 10 sets DecorFitsSystemWindows(false) on the activity itself and relies on it for SafeAreaEdges.
                     WindowCompat.SetDecorFitsSystemWindows(activity.Window, false);
+#endif
 
                     ViewCompat.RequestApplyInsets(rootView);
                 }
@@ -194,7 +200,9 @@ namespace Superdev.Maui.Platforms.Services
             this.insetsListener?.Detach();
 
             ViewCompat.SetOnApplyWindowInsetsListener(rootView, null);
+#if !NET10_0_OR_GREATER
             WindowCompat.SetDecorFitsSystemWindows(activity.Window, true);
+#endif
             ViewCompat.RequestApplyInsets(rootView);
 
             this.insetsListener = null;

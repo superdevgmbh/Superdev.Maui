@@ -92,11 +92,12 @@ namespace Superdev.Maui.Platforms.Services
 
         public void SetStyle(StatusBarStyle statusBarStyle)
         {
+            // StatusBarStyle names the status bar color (as on Android): a light bar needs dark content.
             var uiStatusBarStyle = statusBarStyle switch
             {
                 StatusBarStyle.Default => UIStatusBarStyle.Default,
-                StatusBarStyle.Light => UIStatusBarStyle.LightContent,
-                StatusBarStyle.Dark => UIStatusBarStyle.DarkContent,
+                StatusBarStyle.Light => UIStatusBarStyle.DarkContent,
+                StatusBarStyle.Dark => UIStatusBarStyle.LightContent,
                 _ => throw new NotSupportedException($"{nameof(StatusBarStyle)} {statusBarStyle} is not yet supported on iOS")
             };
 

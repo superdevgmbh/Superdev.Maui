@@ -9,6 +9,9 @@ using UIKit;
 
 namespace Superdev.Maui.Platforms.Effects
 {
+#if NET10_0_OR_GREATER
+    [Obsolete(Superdev.Maui.Effects.SafeAreaPaddingObsolete.Message, error: false)]
+#endif
     public class SafeAreaPaddingPlatformEffect : PlatformEffect
     {
         protected static readonly ILogger Logger;
