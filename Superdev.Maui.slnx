@@ -21,6 +21,7 @@
     <File Path="global.json" />
     <File Path="LICENSE" />
     <File Path="README.md" />
+    <File Path="ReleaseNotes.txt" />
     <File Path="Settings.XamlStyler" />
   </Folder>
   <Folder Name="/Tests/">

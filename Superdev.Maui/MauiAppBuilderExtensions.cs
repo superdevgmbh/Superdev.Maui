@@ -35,10 +35,14 @@ namespace Superdev.Maui
 #if ANDROID || IOS
             builder.ConfigureMauiHandlers(handlers =>
             {
+#if IOS || !NET10_0_OR_GREATER
+#pragma warning disable CS0618 // IgnoreSafeArea is obsolete on .NET 10
                 if (o.IgnoreSafeArea)
+#pragma warning restore CS0618
                 {
                     handlers.AddHandler(typeof(Layout), typeof(CustomLayoutHandler));
                 }
+#endif
 
                 handlers.AddHandler(typeof(ContentPage), typeof(ContentPageHandler));
 
@@ -61,6 +65,12 @@ namespace Superdev.Maui
                 handlers.AddHandler(typeof(NullableTimePicker), typeof(NullableTimePickerHandler));
 
                 handlers.AddHandler(typeof(CustomWebView), typeof(CustomWebViewHandler));
+
+#if NET10_0_OR_GREATER
+                // Replaces MAUI's handler for every CollectionView (on iOS a subclass of MAUI 10's default handler,
+                // CollectionViewHandler2), but only lists with CollectionViewExtensions.HasSystemBarInset change.
+                handlers.AddHandler(typeof(CollectionView), typeof(CollectionViewHandler));
+#endif
 #if ANDROID
                 // Handlers for Android only
                 handlers.AddHandler(typeof(CustomSlider), typeof(CustomSliderHandler));
@@ -82,9 +92,11 @@ namespace Superdev.Maui
                 effects.Add(typeof(DatePickerLineColorEffect), typeof(DatePickerLineColorPlatformEffect));
                 effects.Add(typeof(TimePickerLineColorEffect), typeof(TimePickerLineColorPlatformEffect));
 #if IOS
+#pragma warning disable CS0618 // The safe area padding effects are obsolete on .NET 10
                 effects.Add(typeof(SafeAreaPaddingEffect), typeof(SafeAreaPaddingPlatformEffect));
                 effects.Add(typeof(SafeAreaTopPaddingEffect), typeof(SafeAreaTopPaddingPlatformEffect));
                 effects.Add(typeof(SafeAreaBottomPaddingEffect), typeof(SafeAreaBottomPaddingPlatformEffect));
+#pragma warning restore CS0618
 #endif
             })
             .ConfigureLifecycleEvents(events =>

@@ -34,14 +34,7 @@
 
             <Grid
                 Padding="{DynamicResource Theme.Padding.Medium}"
-                BackgroundColor="{DynamicResource Theme.ViewCell.BackgroundColor}"
-                HeightRequest="66">
-                <!-- Tap handling is provided by ItemTappedBehavior on the CollectionView (see CollectionViewDemoPage). -->
-                <!-- <Grid.GestureRecognizers> -->
-                <!-- <TapGestureRecognizer -->
-                <!-- Command="{Binding ItemSelectedCommand}" -->
-                <!-- CommandParameter="{Binding Source={RelativeSource Self}, Path=BindingContext}" /> -->
-                <!-- </Grid.GestureRecognizers> -->
+                BackgroundColor="{DynamicResource Theme.ViewCell.BackgroundColor}">
                 <Label
                     Style="{DynamicResource EntryLabelStyle}"
                     Text="{Binding Name}"
