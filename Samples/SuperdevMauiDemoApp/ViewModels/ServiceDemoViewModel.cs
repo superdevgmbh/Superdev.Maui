@@ -1,8 +1,10 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using Superdev.Maui.Extensions;
 using Superdev.Maui.Localization;
 using Superdev.Maui.Mvvm;
+using Superdev.Maui.Navigation;
 using Superdev.Maui.Resources.Styles;
 using Superdev.Maui.Services;
 using IBrowser = Superdev.Maui.Services.IBrowser;
@@ -21,12 +23,14 @@ namespace SuperdevMauiDemoApp.ViewModels
         private readonly IBrowser browser;
         private readonly ILocalizer localizer;
         private readonly IViewModelErrorHandler viewModelErrorHandler;
+        private readonly INavigationService navigationService;
 
         private IRelayCommand? showGeolocationSettingsCommand;
         private IRelayCommand? setStatusBarColorCommand;
         private IRelayCommand? setNavigationBarColorCommand;
         private IRelayCommand? resetNavigationBarColorCommand;
         private IRelayCommand? setStatusBarStyleCommand;
+        private IAsyncRelayCommand? pushStatusBarModalDemoPageCommand;
         private Color? currentStatusBarColor = Colors.Red;
         private Color? currentNavigationBarColor = Colors.White;
         private StatusBarStyle currentStatusBarStyle = StatusBarStyle.Dark;
@@ -52,7 +56,8 @@ namespace SuperdevMauiDemoApp.ViewModels
             IDialogService dialogService,
             IBrowser browser,
             ILocalizer localizer,
-            IViewModelErrorHandler viewModelErrorHandler)
+            IViewModelErrorHandler viewModelErrorHandler,
+            INavigationService navigationService)
         {
             this.logger = logger;
             this.statusBarService = statusBarService;
@@ -63,6 +68,7 @@ namespace SuperdevMauiDemoApp.ViewModels
             this.browser = browser;
             this.localizer = localizer;
             this.viewModelErrorHandler = viewModelErrorHandler;
+            this.navigationService = navigationService;
 
             this.AppThemes = new[]
             {
@@ -203,6 +209,24 @@ namespace SuperdevMauiDemoApp.ViewModels
                 : StatusBarStyle.Dark;
 
             this.statusBarService.SetStyle(this.currentStatusBarStyle);
+        }
+
+        public IAsyncRelayCommand PushStatusBarModalDemoPageCommand
+        {
+            get => this.pushStatusBarModalDemoPageCommand ??= new AsyncRelayCommand(this.PushStatusBarModalDemoPageAsync);
+        }
+
+        private async Task PushStatusBarModalDemoPageAsync()
+        {
+            try
+            {
+                await this.navigationService.PushModalAsync("StatusBarModalDemoPage");
+            }
+            catch (Exception ex)
+            {
+                var viewModelError = this.viewModelErrorHandler.FromException(ex);
+                await this.dialogService.DisplayAlertAsync(viewModelError, "OK", "Cancel");
+            }
         }
 
         private void RefreshThemeHelperValues()

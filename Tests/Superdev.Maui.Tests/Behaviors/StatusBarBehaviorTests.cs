@@ -91,5 +91,94 @@ namespace Superdev.Maui.Tests.Behaviors
             // Assert
             statusBarServiceMock.Verify(s => s.SetStatusBarColor(It.IsAny<Color?>()), Times.Never);
         }
+
+        [Fact]
+        public async Task OnPageAppearing_ModalPagePopped_ReappliesSystemBars()
+        {
+            // Arrange
+            var statusBarServiceMock = new Mock<IStatusBarService>();
+            var statusBarBehavior = new StatusBarBehavior(statusBarServiceMock.Object)
+            {
+                StatusBarColor = Colors.Red,
+                NavigationBarColor = Colors.Blue,
+                StatusBarStyle = StatusBarStyle.Light
+            };
+            var contentPage = new ContentPage();
+            contentPage.Behaviors.Add(statusBarBehavior);
+            var window = CreateWindow(contentPage);
+            await window.Navigation.PushModalAsync(new ContentPage());
+            statusBarServiceMock.Invocations.Clear();
+
+            // Act
+            await window.Navigation.PopModalAsync();
+
+            // Assert
+            statusBarServiceMock.Verify(s => s.SetStatusBarColor(Colors.Red), Times.Once);
+            statusBarServiceMock.Verify(s => s.SetNavigationBarColor(Colors.Blue), Times.Once);
+            statusBarServiceMock.Verify(s => s.SetStyle(StatusBarStyle.Light), Times.Once);
+            statusBarServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task OnPageAppearing_SystemBarsNotSet_AppliesNothing()
+        {
+            // Arrange
+            var statusBarServiceMock = new Mock<IStatusBarService>();
+            var statusBarBehavior = new StatusBarBehavior(statusBarServiceMock.Object);
+            var contentPage = new ContentPage();
+            contentPage.Behaviors.Add(statusBarBehavior);
+            var window = CreateWindow(contentPage);
+            await window.Navigation.PushModalAsync(new ContentPage());
+
+            // Act
+            await window.Navigation.PopModalAsync();
+
+            // Assert
+            statusBarServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public async Task OnPageAppearing_AfterDetaching_DoesNotApplySystemBars()
+        {
+            // Arrange
+            var statusBarServiceMock = new Mock<IStatusBarService>();
+            var statusBarBehavior = new StatusBarBehavior(statusBarServiceMock.Object) { StatusBarColor = Colors.Red };
+            var contentPage = new ContentPage();
+            contentPage.Behaviors.Add(statusBarBehavior);
+            var window = CreateWindow(contentPage);
+            await window.Navigation.PushModalAsync(new ContentPage());
+            contentPage.Behaviors.Remove(statusBarBehavior);
+            statusBarServiceMock.Invocations.Clear();
+
+            // Act
+            await window.Navigation.PopModalAsync();
+
+            // Assert
+            statusBarServiceMock.VerifyNoOtherCalls();
+        }
+
+        /// <summary>
+        /// Pages only appear in a window which belongs to an application.
+        /// </summary>
+        private static Window CreateWindow(Page page)
+        {
+            var application = new TestApplication(page);
+            return (Window)((IApplication)application).CreateWindow(null);
+        }
+
+        private sealed class TestApplication : Application
+        {
+            private readonly Page page;
+
+            public TestApplication(Page page)
+            {
+                this.page = page;
+            }
+
+            protected override Window CreateWindow(IActivationState? activationState)
+            {
+                return new Window(this.page);
+            }
+        }
     }
 }
