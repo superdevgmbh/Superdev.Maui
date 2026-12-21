@@ -14,6 +14,7 @@ namespace Superdev.Maui.Behaviors
     public class StatusBarBehavior : BehaviorBase<Page>
     {
         private readonly Queue<string?> propertyChanges = new Queue<string?>();
+        private bool hasBeenLoaded;
 
         /// <summary>
         /// <see cref="BindableProperty"/> that manages the StatusBarColor property.
@@ -98,6 +99,7 @@ namespace Superdev.Maui.Behaviors
             page.Loaded -= this.OnPageLoaded;
             page.Appearing -= this.OnPageAppearing;
             this.propertyChanges.Clear();
+            this.hasBeenLoaded = false;
             base.OnDetachingFrom(page);
         }
 
@@ -110,19 +112,21 @@ namespace Superdev.Maui.Behaviors
         {
             if (sender is Page page)
             {
+                this.hasBeenLoaded = true;
                 this.ApplySystemBars(page);
             }
         }
 
         /// <summary>
-        /// A page which stays loaded while it is hidden (e.g. behind a modal page, or while the app is in the
-        /// background) is not loaded again when it is shown anew; it only appears. The system bars are re-applied
-        /// then, so that the values of a modal page do not outlive it. A page which is not loaded yet is applied by
-        /// <see cref="OnPageLoaded"/>.
+        /// A page which is shown anew (e.g. after a modal page was closed, or when the app returns from the
+        /// background) is not necessarily loaded again; it only appears. The system bars are re-applied then, so
+        /// that the values of a modal page do not outlive it. This must not depend on <see cref="VisualElement.IsLoaded"/>:
+        /// iOS removes the page below a full-screen modal page from the window, and a FlyoutPage is not loaded
+        /// again when it is put back. A page which appears for the first time is applied by <see cref="OnPageLoaded"/>.
         /// </summary>
         private void OnPageAppearing(object? sender, EventArgs e)
         {
-            if (sender is Page { IsLoaded: true } page)
+            if (sender is Page page && this.hasBeenLoaded)
             {
                 this.ApplySystemBars(page);
             }
