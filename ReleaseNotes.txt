@@ -10,6 +10,7 @@
 - Safe areas via MAUI's SafeAreaEdges; IgnoreSafeArea and SafeAreaPadding are obsolete (iOS only).
 - HasKeyboardOffset keeps content above the keyboard, also on Android 15+.
 - Bug fixes for StatusBarBehavior.
+- StatusBarBehavior re-applies its system bar colors and style when its page appears again, e.g. after a modal page was closed.
 - CollectionViewExtensions.HasSystemBarInset for edge-to-edge pages with CollectionViews.
 - Fix for a crash on iOS when a grouped CollectionView is scrolled or refreshed right after its groups changed.
 

@@ -62,6 +62,7 @@ namespace SuperdevMauiDemoApp
             builder.Services.RegisterForNavigation<InputValidationDemoPage, InputValidationDemoViewModel>();
             builder.Services.RegisterForNavigation<ServiceDemoPage, ServiceDemoViewModel>();
             builder.Services.RegisterForNavigation<NavigationDemoPage, NavigationDemoViewModel>("NavigationDemoPageKey");
+            builder.Services.RegisterForNavigation<StatusBarModalDemoPage, NavigationDemoViewModel>();
             builder.Services.RegisterForNavigation<ViewModelErrorDemoPage, ViewModelErrorDemoViewModel>();
             builder.Services.RegisterForNavigation<SliderDemoPage>();
             builder.Services.RegisterForNavigation<ActivityIndicatorDemoPage, ActivityIndicatorDemoViewModel>();
