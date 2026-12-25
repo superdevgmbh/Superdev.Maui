@@ -10,14 +10,35 @@ namespace Superdev.Maui.Platforms.Handlers
 
     public class CustomEntryHandler : Microsoft.Maui.Handlers.EntryHandler
     {
-        private static readonly string[] AutofillHintOneTimeCode = { "otp", "one-time-code" };
-        private static readonly string[] AutofillHintFirstName = { "firstname", "first-name", "givenname", "given-name", "cc-given-name" };
-        private static readonly string[] AutofillHintLastName = { "lastname", "last-name", "familyname", "family-name", "cc-family-name" };
-        private static readonly string[] AutofillHintUsername = { View.AutofillHintUsername };
-        private static readonly string[] AutofillHintEmailAddress = { View.AutofillHintEmailAddress, "email" };
-        private static readonly string[] AutofillHintPhone = { "phoneNumber", View.AutofillHintPhone, "tel" };
-        private static readonly string[] AutofillHintPassword = { View.AutofillHintPassword };
-        private static readonly string[] AutofillHintNewPassword = { "new-password" };
+        /// <summary>androidx <c>HintConstants.AUTOFILL_HINT_SMS_OTP</c>.</summary>
+        private const string AutofillHintSmsOtp = "smsOTPCode";
+
+        /// <summary>androidx <c>HintConstants.AUTOFILL_HINT_EMAIL_OTP</c>.</summary>
+        private const string AutofillHintEmailOtp = "emailOTPCode";
+
+        /// <summary>androidx <c>HintConstants.AUTOFILL_HINT_2FA_APP_OTP</c>.</summary>
+        private const string AutofillHint2FaAppOtp = "2faAppOTPCode";
+
+        /// <summary>androidx <c>HintConstants.AUTOFILL_HINT_PERSON_NAME_GIVEN</c>.</summary>
+        private const string AutofillHintPersonNameGiven = "personGivenName";
+
+        /// <summary>androidx <c>HintConstants.AUTOFILL_HINT_PERSON_NAME_FAMILY</c>.</summary>
+        private const string AutofillHintPersonNameFamily = "personFamilyName";
+
+        /// <summary>androidx <c>HintConstants.AUTOFILL_HINT_PHONE_NUMBER</c>.</summary>
+        private const string AutofillHintPhoneNumber = "phoneNumber";
+
+        /// <summary>androidx <c>HintConstants.AUTOFILL_HINT_NEW_PASSWORD</c>.</summary>
+        private const string AutofillHintNewPassword = "newPassword";
+
+        private static readonly string[] AutofillHintsOneTimeCode = { AutofillHintSmsOtp, AutofillHintEmailOtp, AutofillHint2FaAppOtp, "one-time-code" };
+        private static readonly string[] AutofillHintsFirstName = { AutofillHintPersonNameGiven, "given-name" };
+        private static readonly string[] AutofillHintsLastName = { AutofillHintPersonNameFamily, "family-name" };
+        private static readonly string[] AutofillHintsUsername = { View.AutofillHintUsername };
+        private static readonly string[] AutofillHintsEmailAddress = { View.AutofillHintEmailAddress, "email" };
+        private static readonly string[] AutofillHintsPhoneNumber = { AutofillHintPhoneNumber, View.AutofillHintPhone, "tel" };
+        private static readonly string[] AutofillHintsPassword = { View.AutofillHintPassword };
+        private static readonly string[] AutofillHintsNewPassword = { AutofillHintNewPassword, "new-password" };
 
         public new static readonly PM Mapper = new PM(Microsoft.Maui.Handlers.EntryHandler.Mapper)
         {
@@ -40,62 +61,30 @@ namespace Superdev.Maui.Platforms.Handlers
 
         private static void MapTextContentType(CustomEntryHandler handler, CustomEntry customEntry)
         {
-            if (OperatingSystem.IsAndroidVersionAtLeast(26))
+            if (!OperatingSystem.IsAndroidVersionAtLeast(26) || handler.PlatformView is not AppCompatEditText editText)
             {
-                var textView = handler.PlatformView;
-                if (customEntry.TextContentType == TextContentType.Default)
-                {
-                    textView.SetAutofillHints(autofillHints: null);
-                    textView.ImportantForAutofill = ImportantForAutofill.No;
-                }
-                else
-                {
-                    var autofillHints = MapTextContentType(customEntry.TextContentType);
-                    textView.SetAutofillHints(autofillHints);
-                    textView.ImportantForAutofill = ImportantForAutofill.Yes;
-                }
+                return;
             }
+
+            var autofillHints = GetAutofillHints(customEntry.TextContentType);
+            editText.SetAutofillHints(autofillHints);
+            editText.ImportantForAutofill = autofillHints == null ? ImportantForAutofill.No : ImportantForAutofill.Yes;
         }
 
-        private static string[] MapTextContentType(TextContentType textContentType)
+        private static string[]? GetAutofillHints(TextContentType textContentType)
         {
-            // Some mapping names are taken von Android's View constants while others come from here:
-            // https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete
-
-            if (textContentType == TextContentType.OneTimeCode)
+            return textContentType switch
             {
-                return AutofillHintOneTimeCode;
-            }
-            else if (textContentType == TextContentType.FirstName)
-            {
-                return AutofillHintFirstName;
-            }
-            else if (textContentType == TextContentType.LastName)
-            {
-                return AutofillHintLastName;
-            }
-            else if (textContentType == TextContentType.Username)
-            {
-                return AutofillHintUsername;
-            }
-            else if (textContentType == TextContentType.EmailAddress)
-            {
-                return AutofillHintEmailAddress;
-            }
-            else if (textContentType == TextContentType.PhoneNumber)
-            {
-                return AutofillHintPhone;
-            }
-            else if (textContentType == TextContentType.Password)
-            {
-                return AutofillHintPassword;
-            }
-            else if (textContentType == TextContentType.NewPassword)
-            {
-                return AutofillHintNewPassword;
-            }
-
-            return new[] { string.Empty };
+                TextContentType.OneTimeCode => AutofillHintsOneTimeCode,
+                TextContentType.FirstName => AutofillHintsFirstName,
+                TextContentType.LastName => AutofillHintsLastName,
+                TextContentType.Username => AutofillHintsUsername,
+                TextContentType.EmailAddress => AutofillHintsEmailAddress,
+                TextContentType.PhoneNumber => AutofillHintsPhoneNumber,
+                TextContentType.Password => AutofillHintsPassword,
+                TextContentType.NewPassword => AutofillHintsNewPassword,
+                _ => null
+            };
         }
     }
 }
