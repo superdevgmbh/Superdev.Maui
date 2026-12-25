@@ -14,6 +14,7 @@ namespace Superdev.Maui.Behaviors
     public class StatusBarBehavior : BehaviorBase<Page>
     {
         private readonly Queue<string?> propertyChanges = new Queue<string?>();
+        private bool hasBeenLoaded;
 
         /// <summary>
         /// <see cref="BindableProperty"/> that manages the StatusBarColor property.
@@ -83,6 +84,7 @@ namespace Superdev.Maui.Behaviors
         {
             base.OnAttachedTo(page);
             page.Loaded += this.OnPageLoaded;
+            page.Appearing += this.OnPageAppearing;
 
             // We replicate all property changes which occurred
             // while the AssociatedObject was not set yet.
@@ -95,22 +97,43 @@ namespace Superdev.Maui.Behaviors
         protected override void OnDetachingFrom(Page page)
         {
             page.Loaded -= this.OnPageLoaded;
+            page.Appearing -= this.OnPageAppearing;
             this.propertyChanges.Clear();
+            this.hasBeenLoaded = false;
             base.OnDetachingFrom(page);
         }
 
         /// <summary>
-        /// The system bars are applied once the page is shown, and again whenever it is shown anew (e.g. after a
-        /// back navigation). Before, there may be no window to apply them to: iOS has no key window while the first
-        /// page is created, and an Android modal page gets its dialog window only when it is shown.
+        /// The system bars are applied once the page is loaded. Before, there may be no window to apply them to:
+        /// iOS has no key window while the first page is created, and an Android modal page gets its dialog window
+        /// only when it is shown.
         /// </summary>
         private void OnPageLoaded(object? sender, EventArgs e)
         {
-            if (sender is not Page page)
+            if (sender is Page page)
             {
-                return;
+                this.hasBeenLoaded = true;
+                this.ApplySystemBars(page);
             }
+        }
 
+        /// <summary>
+        /// A page which is shown anew (e.g. after a modal page was closed, or when the app returns from the
+        /// background) is not necessarily loaded again; it only appears. The system bars are re-applied then, so
+        /// that the values of a modal page do not outlive it. This must not depend on <see cref="VisualElement.IsLoaded"/>:
+        /// iOS removes the page below a full-screen modal page from the window, and a FlyoutPage is not loaded
+        /// again when it is put back. A page which appears for the first time is applied by <see cref="OnPageLoaded"/>.
+        /// </summary>
+        private void OnPageAppearing(object? sender, EventArgs e)
+        {
+            if (sender is Page page && this.hasBeenLoaded)
+            {
+                this.ApplySystemBars(page);
+            }
+        }
+
+        private void ApplySystemBars(Page page)
+        {
             if (this.IsSet(StatusBarColorProperty))
             {
                 this.statusBarService.SetStatusBarColor(this.StatusBarColor);

@@ -81,6 +81,9 @@ namespace Superdev.Maui.Platforms.Services
                 window.AddSubview(this.statusBarOverlay);
             }
 
+            // A modal page is presented in a view which UIKit adds to the window above the overlay.
+            window.BringSubviewToFront(this.statusBarOverlay);
+
             this.statusBarOverlay.Frame = statusBarManager.StatusBarFrame;
             this.statusBarOverlay.BackgroundColor = this.uiColor;
         }

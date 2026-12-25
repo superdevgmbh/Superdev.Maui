@@ -53,6 +53,9 @@
             <Button
                 Command="{Binding ResetNavigationBarColorCommand}"
                 Text="NavigationBarColor=null" />
+            <Button
+                Command="{Binding PushStatusBarModalDemoPageCommand}"
+                Text="PushModalAsync (StatusBar)" />
             <Label
                 Style="{StaticResource DemoLabelStyle}"
                 Text="IThemeHelper" />
