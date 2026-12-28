@@ -126,17 +126,17 @@ namespace Superdev.Maui.Tests.Utils
             var firstStarted = new ManualResetEventSlim();
             var releaseFirst = new ManualResetEventSlim();
 
-            var first = Task.Run(() => syncHelper.RunOnce(() =>
+            var (_, first) = StartThread(() => syncHelper.RunOnce(() =>
             {
                 firstStarted.Set();
                 releaseFirst.Wait();
                 return 42;
             }));
-            firstStarted.Wait();
+            firstStarted.Wait(TimeSpan.FromSeconds(5)).Should().BeTrue("the running execution has to be in place first");
 
             // Act - the second execution has another result type, so it cannot take over the result of the first one.
-            var second = Task.Run(() => syncHelper.RunOnce(() => "text"));
-            await Task.Delay(100);
+            var (secondThread, second) = StartThread(() => syncHelper.RunOnce(() => "text"));
+            WaitUntilBlocked(secondThread);
             releaseFirst.Set();
 
             // Assert
@@ -273,22 +273,16 @@ namespace Superdev.Maui.Tests.Utils
         }
 
         [Fact]
-        public async Task RunOnce_JoiningAsyncExecutionOnThreadPool_ReturnsItsResult()
+        public async Task RunOnce_JoiningAsyncExecutionWithoutSynchronizationContext_ReturnsItsResult()
         {
             // Arrange
             var syncHelper = new SyncHelper();
             var release = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
             var running = syncHelper.RunOnceAsync(() => release.Task);
-            using var joining = new ManualResetEventSlim();
 
             // Act
-            var joined = Task.Run(() =>
-            {
-                joining.Set();
-                return syncHelper.RunOnce(() => 2);
-            });
-            joining.Wait(TimeSpan.FromSeconds(5));
-            await Task.Delay(100);
+            var (joiningThread, joined) = StartThread(() => syncHelper.RunOnce(() => 2));
+            WaitUntilBlocked(joiningThread);
             release.SetResult(1);
 
             // Assert
@@ -301,36 +295,75 @@ namespace Superdev.Maui.Tests.Utils
         {
             // Arrange
             var syncHelper = new SyncHelper();
-            var callLater = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            Task<int>? laterCall = null;
+
+            // The captured context carries the first execution as the one its work runs inside.
+            ExecutionContext? endedExecutionContext = null;
             syncHelper.RunOnce(() =>
             {
-                laterCall = Task.Run(async () =>
-                {
-                    await callLater.Task;
-                    return syncHelper.RunOnce(() => 7);
-                });
+                endedExecutionContext = ExecutionContext.Capture();
                 return 0;
             });
 
             using var secondStarted = new ManualResetEventSlim();
             using var releaseSecond = new ManualResetEventSlim();
-            var second = Task.Run(() => syncHelper.RunOnce(() =>
+            var (_, second) = StartThread(() => syncHelper.RunOnce(() =>
             {
                 secondStarted.Set();
                 releaseSecond.Wait();
                 return 5;
             }));
-            secondStarted.Wait(TimeSpan.FromSeconds(5));
+            secondStarted.Wait(TimeSpan.FromSeconds(5)).Should().BeTrue("the running execution has to be in place first");
 
             // Act
-            callLater.SetResult();
-            await Task.Delay(100);
+            var (laterThread, laterCall) = StartThread(() =>
+            {
+                var result = 0;
+                ExecutionContext.Run(endedExecutionContext!, _ => result = syncHelper.RunOnce(() => 7), null);
+                return result;
+            });
+            WaitUntilBlocked(laterThread);
             releaseSecond.Set();
 
             // Assert
-            (await laterCall!.WaitAsync(TimeSpan.FromSeconds(5))).Should().Be(5, "the execution it was started from has ended, so it joins the running one");
+            (await laterCall.WaitAsync(TimeSpan.FromSeconds(5))).Should().Be(5, "the execution it was started from has ended, so it joins the running one");
             (await second).Should().Be(5);
+        }
+
+        /// <summary>
+        /// Runs <paramref name="function"/> on a dedicated thread, so a test can tell when it blocks.
+        /// </summary>
+        private static (Thread Thread, Task<T> Result) StartThread<T>(Func<T> function)
+        {
+            var result = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    result.SetResult(function());
+                }
+                catch (Exception ex)
+                {
+                    result.SetException(ex);
+                }
+            })
+            {
+                IsBackground = true
+            };
+            thread.Start();
+            return (thread, result.Task);
+        }
+
+        /// <summary>
+        /// Waits until <paramref name="thread"/> blocks, i.e. until it waits for the running execution.
+        /// A fixed delay instead is too short on a busy build agent, where the call then starts its own execution.
+        /// </summary>
+        private static void WaitUntilBlocked(Thread thread)
+        {
+            var isBlocked = SpinWait.SpinUntil(
+                () => (thread.ThreadState & System.Threading.ThreadState.WaitSleepJoin) != 0,
+                TimeSpan.FromSeconds(5));
+
+            isBlocked.Should().BeTrue("the call has to wait for the running execution");
         }
     }
 }
