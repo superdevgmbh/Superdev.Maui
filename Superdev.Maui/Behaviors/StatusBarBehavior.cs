@@ -134,31 +134,36 @@ namespace Superdev.Maui.Behaviors
 
         private void ApplySystemBars(Page page)
         {
+            var statusBarService = this.GetStatusBarService(page);
+
             if (this.IsSet(StatusBarColorProperty))
             {
-                this.statusBarService.SetStatusBarColor(this.StatusBarColor);
+                statusBarService.SetStatusBarColor(this.StatusBarColor);
             }
 
             if (this.IsSet(NavigationBarColorProperty))
             {
-                this.statusBarService.SetNavigationBarColor(this.NavigationBarColor);
+                statusBarService.SetNavigationBarColor(this.NavigationBarColor);
             }
 
             if (this.IsSet(StatusBarStyleProperty))
             {
-                this.ApplyStyle(page);
+                statusBarService.SetStyle(this.StatusBarStyle);
             }
         }
 
-        private void ApplyStyle(Page page)
+        /// <summary>
+        /// Android shows modal pages in a window of their own, which <see cref="statusBarService"/> does not reach.
+        /// </summary>
+        private IStatusBarService GetStatusBarService(Page page)
         {
 #if ANDROID
-            if (Superdev.Maui.Platforms.Services.PageWindowStatusBar.TrySetStyle(page, this.StatusBarStyle))
+            if (Superdev.Maui.Platforms.Services.PageWindowStatusBar.TryGet(page, out var pageWindowStatusBar))
             {
-                return;
+                return pageWindowStatusBar;
             }
 #endif
-            this.statusBarService.SetStyle(this.StatusBarStyle);
+            return this.statusBarService;
         }
 
         protected override void OnPropertyChanged([CallerMemberName] string? propertyName = null)
@@ -178,15 +183,15 @@ namespace Superdev.Maui.Behaviors
 
             if (propertyName == StatusBarColorProperty.PropertyName)
             {
-                this.statusBarService.SetStatusBarColor(this.StatusBarColor);
+                this.GetStatusBarService(page).SetStatusBarColor(this.StatusBarColor);
             }
             else if (propertyName == NavigationBarColorProperty.PropertyName)
             {
-                this.statusBarService.SetNavigationBarColor(this.NavigationBarColor);
+                this.GetStatusBarService(page).SetNavigationBarColor(this.NavigationBarColor);
             }
             else if (propertyName == StatusBarStyleProperty.PropertyName)
             {
-                this.ApplyStyle(page);
+                this.GetStatusBarService(page).SetStyle(this.StatusBarStyle);
             }
         }
     }

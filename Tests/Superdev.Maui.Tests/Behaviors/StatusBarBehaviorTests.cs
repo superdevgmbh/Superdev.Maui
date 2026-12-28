@@ -42,6 +42,48 @@ namespace Superdev.Maui.Tests.Behaviors
         }
 
         [Fact]
+        public void StatusBarColor_SetWhileLoaded_AppliesStatusBarColor()
+        {
+            // Arrange
+            var statusBarServiceMock = new Mock<IStatusBarService>();
+            var statusBarBehavior = new StatusBarBehavior(statusBarServiceMock.Object);
+            var contentPage = new ContentPage();
+            contentPage.Behaviors.Add(statusBarBehavior);
+            _ = new Window(contentPage);
+
+            // Act
+            statusBarBehavior.StatusBarColor = Colors.Red;
+
+            // Assert
+            statusBarServiceMock.Verify(s => s.SetStatusBarColor(Colors.Red), Times.Once);
+        }
+
+        [Fact]
+        public async Task OnPageLoaded_ModalPage_AppliesSystemBars()
+        {
+            // Arrange
+            var statusBarServiceMock = new Mock<IStatusBarService>();
+            var statusBarBehavior = new StatusBarBehavior(statusBarServiceMock.Object)
+            {
+                StatusBarColor = Colors.Red,
+                NavigationBarColor = Colors.Blue,
+                StatusBarStyle = StatusBarStyle.Light
+            };
+            var modalPage = new ContentPage();
+            modalPage.Behaviors.Add(statusBarBehavior);
+            var window = CreateWindow(new ContentPage());
+
+            // Act
+            await window.Navigation.PushModalAsync(modalPage);
+
+            // Assert
+            statusBarServiceMock.Verify(s => s.SetStatusBarColor(Colors.Red), Times.AtLeastOnce);
+            statusBarServiceMock.Verify(s => s.SetNavigationBarColor(Colors.Blue), Times.AtLeastOnce);
+            statusBarServiceMock.Verify(s => s.SetStyle(StatusBarStyle.Light), Times.AtLeastOnce);
+            statusBarServiceMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
         public void StatusBarStyle_SetWhileLoaded_AppliesStyle()
         {
             // Arrange
