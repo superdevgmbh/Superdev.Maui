@@ -8,12 +8,6 @@
     x:DataType="vm:EntryDemoViewModel"
     Title="EntryDemoPage">
 
-    <ContentPage.Behaviors>
-        <s:EventToCommandBehavior
-            Command="{Binding AppearingCommand}"
-            EventName="Appearing" />
-    </ContentPage.Behaviors>
-
     <ScrollView>
         <Grid>
             <StackLayout
@@ -98,9 +92,20 @@
                                 Placeholder="CustomEntry with TextContentType=&quot;NewPassword&quot;"
                                 TextContentType="NewPassword" />
                             <s:CustomEntry
-                                Keyboard="Numeric"
                                 Placeholder="CustomEntry with TextContentType=&quot;OneTimeCode&quot;"
                                 TextContentType="OneTimeCode" />
+                            <s:CustomEntry
+                                MaxLength="6"
+                                Placeholder="OneTimeCode with letters (Keyboard CapitalizeCharacter)"
+                                TextContentType="OneTimeCode">
+                                <s:CustomEntry.Keyboard>
+                                    <Keyboard x:FactoryMethod="Create">
+                                        <x:Arguments>
+                                            <KeyboardFlags>CapitalizeCharacter</KeyboardFlags>
+                                        </x:Arguments>
+                                    </Keyboard>
+                                </s:CustomEntry.Keyboard>
+                            </s:CustomEntry>
 
                             <Label
                                 Style="{StaticResource DemoLabelStyle}"
