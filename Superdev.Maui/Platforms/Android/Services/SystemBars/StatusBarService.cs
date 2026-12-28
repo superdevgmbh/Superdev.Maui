@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using Android.Content;
 using Android.OS;
 using Android.Util;
 using Android.Views;
@@ -159,15 +160,15 @@ namespace Superdev.Maui.Platforms.Services
         /// While opted out, the system still reserves the status bar area and the legacy window APIs keep working,
         /// so the inset-based drawing below must not be used: MAUI would offset the toolbar a second time.
         /// </summary>
-        private static bool IsEdgeToEdgeEnforced(Activity activity)
+        internal static bool IsEdgeToEdgeEnforced(Context context)
         {
-            if ((int)Build.VERSION.SdkInt < 35 || (int)activity.ApplicationInfo.TargetSdkVersion < 35)
+            if ((int)Build.VERSION.SdkInt < 35 || (int)context.ApplicationInfo.TargetSdkVersion < 35)
             {
                 return false;
             }
 
             var typedValue = new TypedValue();
-            if (activity.Theme is global::Android.Content.Res.Resources.Theme theme &&
+            if (context.Theme is global::Android.Content.Res.Resources.Theme theme &&
                 theme.ResolveAttribute(global::Android.Resource.Attribute.WindowOptOutEdgeToEdgeEnforcement, typedValue, true))
             {
                 return typedValue.Data == 0;
